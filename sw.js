@@ -1,6 +1,6 @@
 /* clartifacts service worker — offline-first
    Bump VERSION whenever any page is updated so devices pick up changes. */
-const VERSION = "clartifacts-v32";
+const VERSION = "clartifacts-v33";
 const CORE = [
   "./",
   "index.html",
