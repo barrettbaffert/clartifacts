@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Chapel Lines</title>
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Chapel Lines" />
+<meta name="theme-color" content="#0B1430" />
+<link rel="apple-touch-icon" href="icon-spell.png" />
+<link rel="icon" href="icon-spell.png" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap');
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; background: #0B1430; color: #EEF2FB;
+    background-image: radial-gradient(1100px 550px at 50% -10%, #1B2A5C 0%, #0B1430 60%);
+    font-family: 'Nunito', sans-serif;
+    padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 40px);
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  .kick { font-family: 'Barlow Condensed', sans-serif; letter-spacing: 3px; font-size: 12px;
+    color: #A9B4D6; font-weight: 700; text-align: center; text-transform: uppercase; }
+  h1 { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; letter-spacing: 1px;
+    font-size: clamp(36px, 9vw, 50px); margin: 4px 0 4px; text-align: center; }
+  h1 .acc { color: #F5C96B; }
+  h2 { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; letter-spacing: .5px;
+    font-size: 28px; margin: 0 0 4px; }
+  .sub { color: #A9B4D6; text-align: center; margin: 0 auto 16px; max-width: 440px; font-size: 14.5px; line-height: 1.5; }
+  .panel { background: #131F45; border: 1px solid #26366B; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .label { font-family: 'Barlow Condensed', sans-serif; letter-spacing: 2px; font-size: 12.5px;
+    color: #A9B4D6; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; }
+  .btn { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 17px; border-radius: 14px;
+    padding: 14px 18px; min-height: 56px; cursor: pointer; border: 1px solid transparent; width: 100%;
+    color: #EEF2FB; background: transparent; }
+  .btn.gold { background: #F5C96B; color: #1A1505; }
+  .btn.blue { background: #7FB8FF; color: #08142E; }
+  .btn.ghost { border-color: #2E4180; }
+  .btn.small { min-height: 46px; font-size: 15px; padding: 10px 12px; }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: .45; }
+  .row { display: flex; gap: 10px; } .row .btn { flex: 1; }
+  .stack > * + * { margin-top: 10px; }
+  .hidden { display: none !important; }
+  .back { background: none; border: none; color: #A9B4D6; font: 800 15px 'Nunito', sans-serif;
+    padding: 10px 4px; min-height: 44px; cursor: pointer; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .pill { font-size: 12.5px; font-weight: 800; padding: 5px 10px; border-radius: 999px; }
+  .pill.learning { background: rgba(127,184,255,.16); color: #9CC8FF; }
+  .pill.solid { background: rgba(84,217,138,.18); color: #6BE39C; }
+
+  /* home */
+  .count { text-align: center; padding: 18px 12px; }
+  .count .num { font-family: 'Barlow Condensed', sans-serif; font-size: 64px; font-weight: 800; line-height: 1; color: #F5C96B; }
+  .count .what { font-weight: 800; font-size: 16px; margin-top: 4px; }
+  .count .when { color: #A9B4D6; font-size: 13.5px; margin-top: 4px; }
+  .dots { display: flex; gap: 4px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+  .dot { width: 21px; height: 21px; border-radius: 50%; border: 2px solid #2E4180; font-size: 11px;
+    display: flex; align-items: center; justify-content: center; color: #6F7DA8; font-weight: 800; }
+  .dot.done { background: #F5C96B; border-color: #F5C96B; color: #1A1505; }
+  .dot.today { border-color: #7FB8FF; }
+  .dot.show { border-color: #FF8FA3; color: #FF8FA3; }
+  .lineCard { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+    background: #131F45; border: 1px solid #26366B; border-radius: 16px; padding: 14px; margin-bottom: 10px;
+    color: #EEF2FB; font-family: 'Nunito', sans-serif; cursor: pointer; min-height: 72px; }
+  .lineCard .em { font-size: 30px; }
+  .lineCard .t { font-weight: 800; font-size: 16.5px; }
+  .lineCard .d { color: #A9B4D6; font-size: 13px; margin-top: 2px; }
+  .lineCard .grow { flex: 1; }
+  .foot { text-align: center; margin-top: 18px; }
+  .foot button { background: none; border: none; color: #A9B4D6; font: 700 14px 'Nunito', sans-serif;
+    text-decoration: underline; padding: 10px; cursor: pointer; }
+  .ver { color: #56628A; font-size: 11px; text-align: center; margin-top: 6px; }
+
+  /* drill */
+  .who { color: #F5C96B; font-weight: 800; font-size: 14px; margin-bottom: 6px; }
+  .verse { font-size: 19px; line-height: 1.55; font-weight: 700; }
+  .verse.cue { color: #C9D2EE; font-weight: 600; font-style: italic; }
+  .verse.es { font-size: 17px; }
+  .verse .ln { display: block; }
+  .mine { border: 2px solid #F5C96B; }
+  .say { text-align: center; padding: 22px 10px; }
+  .say .big { font-size: 46px; }
+  .say .msg { font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 800; margin-top: 4px; }
+  .say .tip { color: #A9B4D6; font-size: 14px; margin-top: 4px; }
+  .hint { font-size: 20px; line-height: 1.6; font-weight: 800; letter-spacing: .5px; word-spacing: 8px; color: #9CC8FF; }
+  .hint .ln { display: block; }
+  .grades { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .g-nail { background: #54D98A; color: #052012; }
+  .g-slip { background: #F5C96B; color: #1A1505; }
+  .g-help { background: transparent; color: #EEF2FB; border-color: #2E4180 !important; }
+  .cheer { text-align: center; font-size: 15px; color: #A9B4D6; margin: 6px 0 12px; min-height: 20px; }
+  .progress { height: 8px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; margin: 4px 0 14px; }
+  .progress > div { height: 100%; background: #F5C96B; width: 0; transition: width .3s; }
+
+  /* meaning */
+  .mean { border-top: 1px solid #26366B; padding: 12px 0; }
+  .mean:first-of-type { border-top: none; padding-top: 0; }
+  .mean .orig { font-weight: 800; font-size: 17px; }
+  .mean .plain { color: #9CC8FF; font-size: 15.5px; margin-top: 3px; }
+  .mean .act { color: #F5C96B; font-size: 14px; margin-top: 3px; }
+
+  /* run results */
+  .res { border-top: 1px solid #26366B; padding: 14px 0; }
+  .res:first-child { border-top: none; padding-top: 0; }
+  .res .row .btn { min-height: 46px; font-size: 14px; padding: 8px 6px; }
+  .res .btn.picked { outline: 3px solid #EEF2FB; }
+
+  input[type="text"] { width: 100%; margin-top: 6px; padding: 14px; border-radius: 12px; border: 2px solid #26366B;
+    background: #0A1330; color: #EEF2FB; font: 800 18px 'Nunito', sans-serif; outline: none; }
+  input[type="text"]:focus { border-color: #7FB8FF; }
+  .field { margin-bottom: 12px; font-weight: 800; }
+  .note { color: #A9B4D6; font-size: 13.5px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HOME -->
+<section id="scrHome">
+  <div class="kick">5Q · Our Lady of Guadalupe</div>
+  <h1>Chapel <span class="acc">Lines</span></h1>
+  <p class="sub">Learn your skit stanza and your three announcements by heart.</p>
+
+  <div class="panel count">
+    <div class="num" id="cdNum">11</div>
+    <div class="what" id="cdWhat">days until the chapel</div>
+    <div class="when">Thursday, December 10 · 2:30 pm</div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <div class="stack" style="margin-bottom:16px">
+    <button class="btn gold" id="btnToday">⭐ Today's practice <span id="todayNote" style="font-weight:700"></span></button>
+    <div class="row">
+      <button class="btn ghost" id="btnListen">🎧 Listen</button>
+      <button class="btn ghost" id="btnRun">🎬 Run the show</button>
+    </div>
+  </div>
+
+  <div class="label">Your lines, in show order</div>
+  <div id="lineCards"></div>
+
+  <div class="foot"><button id="btnReset">Start over</button></div>
+  <div class="ver" id="appVersion"></div>
+</section>
+
+<!-- LINE MENU -->
+<section id="scrLine" class="hidden">
+  <div class="topbar"><button class="back" data-home>‹ Home</button><span class="pill" id="lmPill"></span></div>
+  <h2 id="lmTitle"></h2>
+  <div class="panel" id="lmText"></div>
+  <div class="stack">
+    <button class="btn gold" id="lmPractice">🎤 Practice this line</button>
+    <button class="btn ghost" id="lmListen">🎧 Listen to it</button>
+    <button class="btn ghost" id="lmMeaning">💡 What it means</button>
+  </div>
+</section>
+
+<!-- DRILL -->
+<section id="scrDrill" class="hidden">
+  <div class="topbar"><button class="back" data-home>‹ Home</button><span class="kick" id="drCount"></span></div>
+  <div class="progress"><div id="drBar"></div></div>
+  <h2 id="drTitle"></h2>
+
+  <div class="panel">
+    <div class="who" id="drCueWho"></div>
+    <div class="verse cue" id="drCue"></div>
+    <div style="margin-top:12px"><button class="btn ghost small" id="drCueAgain">🔁 Hear the cue again</button></div>
+  </div>
+
+  <div id="drAsk">
+    <div class="panel say" id="drSay">
+      <div class="big">🗣️</div>
+      <div class="msg">Your turn — say it out loud!</div>
+      <div class="tip" id="drTip">Stand up tall and say it like you're in the chapel.</div>
+    </div>
+    <div class="panel hidden" id="drHintBox"><div class="label" id="drHintLabel"></div><div class="hint" id="drHint"></div></div>
+    <div class="row">
+      <button class="btn ghost" id="drHintBtn">💡 Hint</button>
+      <button class="btn blue" id="drReveal">👀 Check my line</button>
+    </div>
+  </div>
+
+  <div id="drCheck" class="hidden">
+    <div class="panel mine">
+      <div class="who">Your line</div>
+      <div class="verse" id="drLine"></div>
+      <div style="margin-top:12px"><button class="btn ghost small" id="drHear">🔊 Hear it</button></div>
+    </div>
+    <div class="label" style="text-align:center">How did it go?</div>
+    <div class="grades">
+      <button class="btn g-nail" data-grade="nail">🎯 Nailed it!</button>
+      <button class="btn g-slip" data-grade="slip">🤏 Small slip</button>
+      <button class="btn g-help" data-grade="help">🙋 Needed help</button>
+    </div>
+  </div>
+</section>
+
+<!-- DONE -->
+<section id="scrDone" class="hidden">
+  <div class="panel say" style="margin-top:30px">
+    <div class="big">🌹</div>
+    <div class="msg" id="doneMsg">Great practice!</div>
+    <div class="tip" id="doneTip"></div>
+  </div>
+  <div class="stack">
+    <button class="btn gold" id="doneRun">🎬 Run the show</button>
+    <button class="btn ghost" data-home>Back home</button>
+  </div>
+</section>
+
+<!-- LISTEN -->
+<section id="scrListen" class="hidden">
+  <div class="topbar"><button class="back" data-home>‹ Home</button><span class="kick" id="lsCount"></span></div>
+  <h2 id="lsTitle"></h2>
+  <p class="note" style="margin-top:0">Just listen. Feel the rhythm. Whisper along if you want.</p>
+  <div class="panel" id="lsCuePanel"><div class="who" id="lsCueWho"></div><div class="verse cue" id="lsCue"></div></div>
+  <div class="panel mine" id="lsLinePanel"><div class="who">You say</div><div class="verse" id="lsLine"></div></div>
+  <div class="panel" id="lsNextPanel"><div class="who" id="lsNextWho"></div><div class="verse cue" id="lsNext"></div></div>
+  <div class="row">
+    <button class="btn ghost" id="lsAgain">🔁 Again</button>
+    <button class="btn gold" id="lsNextBtn">Next ›</button>
+  </div>
+</section>
+
+<!-- RUN THE SHOW -->
+<section id="scrRun" class="hidden">
+  <div class="topbar"><button class="back" data-home>‹ Home</button><span class="kick" id="rnCount"></span></div>
+  <div class="progress"><div id="rnBar"></div></div>
+  <div id="rnStage">
+    <h2 id="rnTitle"></h2>
+    <div class="panel"><div class="who" id="rnCueWho"></div><div class="verse cue" id="rnCue"></div></div>
+    <div class="panel say"><div class="big">🎤</div><div class="msg">Say your line!</div><div class="tip">No peeking — you've got this.</div></div>
+    <div class="row">
+      <button class="btn ghost" id="rnCueAgain">🔁 Cue again</button>
+      <button class="btn gold" id="rnNext">I said it ›</button>
+    </div>
+  </div>
+  <div id="rnResults" class="hidden">
+    <h2>Curtain call! 👏</h2>
+    <p class="note" style="margin-top:0">Here's what you were supposed to say. Be honest — how did each one go?</p>
+    <div class="panel" id="rnList"></div>
+    <button class="btn gold" id="rnSave" disabled>Save and finish</button>
+  </div>
+</section>
+
+<!-- MEANING -->
+<section id="scrMeaning" class="hidden">
+  <div class="topbar"><button class="back" id="mnBack">‹ Back</button></div>
+  <h2>What your stanza means</h2>
+  <p class="note" style="margin-top:0">Old poems put words in a funny order. Here's what each line is really saying — and a move to go with it.</p>
+  <div class="panel" id="mnList"></div>
+  <div class="panel"><div class="label">Try this</div>
+    <div class="note" style="color:#EEF2FB;font-size:15px">Say your stanza 3 times while you do the moves — or while you walk around the room. Moving helps the words stick!</div>
+    <div style="margin-top:12px"><button class="btn ghost small" id="mnHear">🔊 Hear it</button></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ===== The lines — displayed text, verbatim from the paper. Proofread here. =====
+   `clip` ids are rendered by tools/render-chapel-audio.py -> audio/chapel/<id>.m4a. */
+const SHOW = { y: 2026, m: 12, d: 10 };      // local date of the chapel
+const START = { y: 2026, m: 11, d: 29 };     // first practice day (for the dots)
+
+const LINES = [
+  {
+    id: "skit", emoji: "🌹", title: "The skit — stanza 3", short: "Skit · “The Lady asked him kindly…”",
+    cueWho: "Parker says (stanza 2):",
+    cue: ["Good Juan would be there to help at Mass", "As was his will to do,", "When suddenly before him stood", "A Lady dressed in blue."],
+    cueClips: ["skit-cue"],
+    line: ["The Lady asked him kindly", "Would he the Bishop tell,", "That here a temple must be built", "This deed would please her well."],
+    clip: "skit-line",
+    nextWho: "Then Ashton says (stanza 4):",
+    next: ["In haste good Juan walked down the hill", "And gave the message clear,", "Alas! The Bishop would not believe", "The words that he would hear."],
+    nextClip: "skit-next",
+    meaning: [
+      ["The Lady asked him kindly", "The Lady asked Juan very nicely…", "Hold your hands open, like you're asking."],
+      ["Would he the Bishop tell,", "…would he go and tell the Bishop", "Point far away, toward the town."],
+      ["That here a temple must be built", "…that a church has to be built right here.", "Point down at the ground — “here!”"],
+      ["This deed would please her well.", "Doing that would make her very happy.", "Put your hand on your heart."],
+    ],
+  },
+  {
+    id: "a1", emoji: "🙏", title: "Announcement 1 — the Hail Mary", short: "“Please stand to recite the Hail Mary…”",
+    cueWho: "What just happened:",
+    cue: ["The choir finishes “Silent Night.”"],
+    cueClips: ["a1-cue"],
+    line: ["Please stand to recite the Hail Mary", "in Spanish which is on your program sheet", "led by Aurora Hannum."],
+    clip: "a1-line",
+    nextWho: "Then:",
+    next: ["Everyone prays the Hail Mary in Spanish from the program. (Not yours to memorize!)"],
+  },
+  {
+    id: "a2", emoji: "🪑", title: "Announcement 2 — Thank Yous", short: "“Please be seated…”",
+    cueWho: "Everyone finishes the Hail Mary in Spanish:",
+    cue: ["…Santa María, Madre de Dios,", "ruega por nosotros pecadores,", "ahora y en la hora de nuestra muerte. Amén."],
+    cueEs: true,
+    cueClips: ["a2-cue", "a2-es"],
+    line: ["Please be seated.", "Joey Goldstein and Emily Southern", "will now read our Thank Yous."],
+    clip: "a2-line",
+    nextWho: "Then:",
+    next: ["Joey and Emily read the Thank Yous."],
+  },
+  {
+    id: "a3", emoji: "🎶", title: "Announcement 3 — closing song", short: "“Please stand. Our closing song…”",
+    cueWho: "What just happened:",
+    cue: ["Joey and Emily finish the Thank Yous."],
+    cueClips: ["a3-cue"],
+    line: ["Please stand.", "Our closing song is De Colores.", "Please refer to your program sheet."],
+    clip: "a3-line",
+    nextWho: "Then:",
+    next: ["Everyone sings “De Colores.” You did it! 🎉"],
+  },
+];
+const ALL_CLIPS = ["skit-cue", "skit-line", "skit-next", "a1-cue", "a1-line", "a2-cue", "a2-es",
+  "a2-line", "a3-cue", "a3-line", "your-turn"];
+
+/* ===== Storage ===== */
+const KEY = "chapel.v1";
+function load(k, def) { try { return JSON.parse(localStorage.getItem(k)) || def; } catch (e) { return def; } }
+let state = load(KEY, { hist: {}, days: [] });   // hist[id] = [{ d, g, h }]; days = practiced local dates
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+/* Local dates only — new Date("2026-12-10") would parse as UTC and land a day early here. */
+const pad2 = (n) => String(n).padStart(2, "0");
+function todayStr() { const t = new Date(); return t.getFullYear() + "-" + pad2(t.getMonth() + 1) + "-" + pad2(t.getDate()); }
+function ymd(o) { return o.y + "-" + pad2(o.m) + "-" + pad2(o.d); }
+function dayNum(s) { const [y, m, d] = s.split("-").map(Number); return Math.floor(new Date(y, m - 1, d, 12).getTime() / 864e5); }
+
+function record(id, g, h) {
+  const d = todayStr();
+  (state.hist[id] = state.hist[id] || []).push({ d, g, h });
+  if (!state.days.includes(d)) state.days.push(d);
+  save();
+}
+function lineStatus(id) {
+  const h = state.hist[id] || [];
+  const clean = new Set(h.filter((x) => x.g === "nail" && !x.h).map((x) => x.d));
+  const last = h[h.length - 1];
+  return clean.size >= 2 && !(last && last.g === "help") ? "solid" : "learning";
+}
+function cleanDays(id) { return new Set((state.hist[id] || []).filter((x) => x.g === "nail" && !x.h).map((x) => x.d)).size; }
+function weakness(id) {  // higher = practice first
+  const h = state.hist[id] || [], last = h[h.length - 1];
+  if (!last) return 2;
+  return { help: 4, slip: 3, nail: last.h ? 2 : 1 }[last.g] + (lineStatus(id) === "learning" ? 10 : 0);
+}
+
+/* ===== Text helpers ===== */
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const linesHtml = (arr) => arr.map((l) => '<span class="ln">' + esc(l) + "</span>").join("");
+function firstWords(arr) { return arr.map((l) => l.split(" ")[0] + " …"); }
+function firstLetters(arr) {
+  return arr.map((l) => l.split(" ").map((w) => {
+    const m = w.match(/^([“"'(]*)(.)(.*?)([.,!?;:”"')]*)$/);
+    return m ? m[1] + m[2] + m[4] : w;
+  }).join(" "));
+}
+
+/* ===== Audio — one primed <audio> element, as in spelling.html ===== */
+const narrator = new Audio();
+narrator.setAttribute("playsinline", "");
+narrator.preload = "auto";
+const SILENT_WAV = "data:audio/wav;base64,UklGRoQJAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YWAJAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=";
+let audioPrimed = false, priming = false;
+function requestPlaybackSession() { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {} }
+
+const DEBUG = /[?&]debug=1\b/.test(location.search);
+let dbgBox = null;
+function dbg(msg) {
+  if (!DEBUG) return;
+  try {
+    if (!dbgBox) {
+      dbgBox = document.createElement("pre");
+      dbgBox.style.cssText = "position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;margin:0;padding:6px 8px;" +
+        "background:rgba(0,0,0,.88);color:#9f9;font:11px/1.35 ui-monospace,monospace;z-index:9999;white-space:pre-wrap;pointer-events:none";
+      document.body.appendChild(dbgBox);
+    }
+    dbgBox.textContent += (performance.now() / 1000).toFixed(2) + " " + msg + "\n";
+    dbgBox.scrollTop = dbgBox.scrollHeight;
+  } catch (e) {}
+}
+if (DEBUG) {
+  ["play", "ended", "error", "stalled"].forEach((ev) => narrator.addEventListener(ev, () =>
+    dbg("audio " + ev + " " + (narrator.dataset.clip || "") + (ev === "error" && narrator.error ? " code=" + narrator.error.code : ""))));
+  window.addEventListener("load", () => dbg("load · sw " + (navigator.serviceWorker && navigator.serviceWorker.controller ? "on" : "off")));
+}
+
+function primeAudio() {
+  requestPlaybackSession();
+  if (audioPrimed || priming || !narrator.paused) { if (!narrator.paused) audioPrimed = true; return; }
+  priming = true;
+  try {
+    narrator.src = SILENT_WAV;
+    const p = narrator.play();
+    if (!p || !p.then) { priming = false; audioPrimed = true; return; }
+    p.then(() => { dbg("prime ok"); priming = false; audioPrimed = true; },
+      (err) => { dbg("prime rejected: " + (err && err.name)); priming = false; if (!err || err.name !== "NotAllowedError") audioPrimed = true; });
+  } catch (e) { priming = false; }
+}
+["touchend", "pointerup", "click", "keydown"].forEach((t) =>
+  document.addEventListener(t, primeAudio, { capture: true, passive: true }));
+
+/* Clips are fetched once into memory and played from blob URLs. That keeps them
+   working offline (the service worker caches the plain fetch) and avoids Safari's
+   Range requests for media, which a cache-first service worker can't always answer. */
+const blobs = {};
+function prefetchClips() {
+  ALL_CLIPS.forEach((id) => {
+    fetch(clipPath(id)).then((r) => r.ok ? r.blob() : null)
+      .then((b) => { if (b) { blobs[id] = URL.createObjectURL(b); dbg("cached " + id); } })
+      .catch(() => dbg("prefetch failed " + id));
+  });
+}
+const clipPath = (id) => "audio/chapel/" + id + ".m4a";
+
+let seqToken = 0;
+function stopAudio() { seqToken++; try { narrator.pause(); } catch (e) {} }
+/* Play clip ids back-to-back with `gap` ms between, then onDone. A newer call cancels older ones. */
+function playSeq(ids, onDone, gap) {
+  requestPlaybackSession();
+  const mine = ++seqToken;
+  try { narrator.pause(); } catch (e) {}
+  const step = (i) => {
+    if (mine !== seqToken) return;
+    if (i >= ids.length) { if (onDone) onDone(); return; }
+    let settled = false;
+    const next = () => {
+      if (settled || mine !== seqToken) return;
+      settled = true; clearTimeout(wd);
+      setTimeout(() => step(i + 1), i + 1 < ids.length ? (gap == null ? 450 : gap) : 0);
+    };
+    const wd = setTimeout(next, 15000);
+    narrator.onended = next;
+    narrator.onerror = () => { dbg("clip error " + ids[i]); next(); };
+    try {
+      narrator.dataset.clip = ids[i];
+      narrator.src = blobs[ids[i]] || clipPath(ids[i]);
+      const p = narrator.play();
+      if (p && p.catch) p.catch((err) => { dbg("play() rejected " + (err && err.name) + " " + ids[i]); next(); });
+    } catch (e) { next(); }
+  };
+  step(0);
+}
+
+/* ===== Screens ===== */
+const $ = (id) => document.getElementById(id);
+const SCREENS = ["scrHome", "scrLine", "scrDrill", "scrDone", "scrListen", "scrRun", "scrMeaning"];
+function show(id) {
+  SCREENS.forEach((s) => $(s).classList.toggle("hidden", s !== id));
+  window.scrollTo(0, 0);
+}
+function goHome() { stopAudio(); renderHome(); show("scrHome"); }
+document.querySelectorAll("[data-home]").forEach((b) => b.addEventListener("click", goHome));
+const byId = (id) => LINES.find((l) => l.id === id);
+
+/* ===== Home ===== */
+function renderHome() {
+  const left = dayNum(ymd(SHOW)) - dayNum(todayStr());
+  if (left > 1) { $("cdNum").textContent = left; $("cdWhat").textContent = "days until the chapel"; }
+  else if (left === 1) { $("cdNum").textContent = "1"; $("cdWhat").textContent = "day — it's tomorrow!"; }
+  else if (left === 0) { $("cdNum").textContent = "🌹"; $("cdWhat").textContent = "Today's the day! You're ready."; }
+  else { $("cdNum").textContent = "🎉"; $("cdWhat").textContent = "You did it! Great job in the chapel."; }
+
+  const dots = [], t = todayStr();
+  for (let n = dayNum(ymd(START)); n <= dayNum(ymd(SHOW)); n++) {
+    const dt = new Date(n * 864e5), s = dt.getUTCFullYear() + "-" + pad2(dt.getUTCMonth() + 1) + "-" + pad2(dt.getUTCDate());
+    const cls = ["dot"];
+    if (state.days.includes(s)) cls.push("done");
+    if (s === t) cls.push("today");
+    if (s === ymd(SHOW)) cls.push("show");
+    dots.push('<div class="' + cls.join(" ") + '" title="' + s + '">' + (s === ymd(SHOW) ? "★" : dt.getUTCDate()) + "</div>");
+  }
+  $("dots").innerHTML = dots.join("");
+  $("todayNote").textContent = state.days.includes(t) ? "· done today ✓" : "· about 5 min";
+
+  $("lineCards").innerHTML = LINES.map((l) => {
+    const st = lineStatus(l.id), cd = cleanDays(l.id);
+    const pill = st === "solid" ? '<span class="pill solid">Solid ✓</span>'
+      : '<span class="pill learning">Learning' + (cd ? " · " + cd + "/2" : "") + "</span>";
+    return '<button class="lineCard" data-line="' + l.id + '"><span class="em">' + l.emoji + '</span><span class="grow"><div class="t">' +
+      esc(l.title) + '</div><div class="d">' + esc(l.short) + "</div></span>" + pill + "</button>";
+  }).join("");
+  document.querySelectorAll("[data-line]").forEach((b) => b.addEventListener("click", () => openLine(b.dataset.line)));
+}
+
+/* ===== Line menu ===== */
+let curLine = null;
+function openLine(id) {
+  curLine = byId(id);
+  const st = lineStatus(id);
+  $("lmPill").className = "pill " + st;
+  $("lmPill").textContent = st === "solid" ? "Solid ✓" : "Learning";
+  $("lmTitle").textContent = curLine.emoji + " " + curLine.title;
+  $("lmText").innerHTML = '<div class="who">' + esc(curLine.cueWho) + '</div><div class="verse cue' + (curLine.cueEs ? " es" : "") + '">' +
+    linesHtml(curLine.cue) + '</div><div class="who" style="margin-top:14px">You say:</div><div class="verse">' + linesHtml(curLine.line) + "</div>";
+  $("lmMeaning").classList.toggle("hidden", !curLine.meaning);
+  show("scrLine");
+}
+$("lmPractice").onclick = () => startDrill([curLine.id], false);
+$("lmListen").onclick = () => startListen([curLine.id]);
+$("lmMeaning").onclick = () => openMeaning(curLine, "scrLine");
+
+/* ===== Drill ===== */
+const TIPS = ["Stand up tall and say it like you're in the chapel.", "Say it slow and loud — the back row needs to hear you!",
+  "Look up like you're looking at the audience.", "Take a breath first. Then go!"];
+const CHEERS = { nail: ["Boom! 🎯", "Perfect!", "You've got it!", "Nailed it! ⭐"],
+  slip: ["So close! It'll come back soon.", "Almost! One more time later."], help: ["That's how we learn! It'll come back.", "No problem — practice makes it stick."] };
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+let drill = null;
+function startDrill(ids, daily) {
+  drill = { queue: ids.slice(), extra: {}, done: 0, total: ids.length, daily, nails: 0 };
+  nextDrill();
+}
+function nextDrill() {
+  if (!drill.queue.length) return finishDrill();
+  const l = byId(drill.queue.shift());
+  drill.cur = l; drill.hints = 0; drill.graded = false;
+  $("drCount").textContent = (drill.done + 1) + " of " + drill.total;
+  $("drBar").style.width = (drill.done / drill.total * 100) + "%";
+  $("drTitle").textContent = l.emoji + " " + l.title;
+  $("drCueWho").textContent = l.cueWho;
+  $("drCue").className = "verse cue" + (l.cueEs ? " es" : "");
+  $("drCue").innerHTML = linesHtml(l.cue);
+  $("drTip").textContent = pick(TIPS);
+  $("drHintBox").classList.add("hidden");
+  $("drSay").classList.remove("hidden");
+  $("drHintBtn").disabled = false;
+  $("drHintBtn").textContent = "💡 Hint";
+  $("drAsk").classList.remove("hidden");
+  $("drCheck").classList.add("hidden");
+  show("scrDrill");
+  playSeq(l.cueClips.concat("your-turn"));
+}
+$("drCueAgain").onclick = () => playSeq(drill.cur.cueClips.concat("your-turn"));
+$("drHintBtn").onclick = () => {
+  const l = drill.cur;
+  drill.hints++;
+  const lv = drill.hints;
+  const [label, rows] = lv === 1 ? ["Hint 1 · first word of each part", firstWords(l.line)]
+    : lv === 2 ? ["Hint 2 · first letter of every word", firstLetters(l.line)]
+    : ["Hint 3 · the whole thing", null];
+  $("drHintLabel").textContent = label;
+  $("drHint").innerHTML = rows ? rows.map((r) => '<span class="ln">' + esc(r) + "</span>").join("") : linesHtml(l.line);
+  $("drHintBox").classList.remove("hidden");
+  $("drSay").classList.add("hidden");
+  if (lv >= 3) { $("drHintBtn").disabled = true; }
+  else $("drHintBtn").textContent = "💡 Bigger hint";
+};
+$("drReveal").onclick = () => {
+  stopAudio();
+  $("drLine").innerHTML = linesHtml(drill.cur.line);
+  $("drAsk").classList.add("hidden");
+  $("drCheck").classList.remove("hidden");
+  document.querySelector('[data-grade="nail"]').textContent = drill.hints ? "🎯 Got it (with a hint)" : "🎯 Nailed it!";
+  window.scrollTo(0, 0);
+};
+$("drHear").onclick = () => playSeq([drill.cur.clip]);
+document.querySelectorAll("[data-grade]").forEach((b) => b.addEventListener("click", () => {
+  if (drill.graded) return;  // a double-tap must not record twice or skip a line
+  drill.graded = true;
+  const g = b.dataset.grade, id = drill.cur.id;
+  record(id, g, drill.hints);
+  drill.done++;
+  if (g === "nail" && !drill.hints) drill.nails++;
+  // Slips come back later in the same session (up to twice per line).
+  if ((g !== "nail" || drill.hints) && (drill.extra[id] || 0) < 2) {
+    drill.extra[id] = (drill.extra[id] || 0) + 1;
+    drill.queue.push(id); drill.total++;
+  }
+  $("drTitle").textContent = pick(CHEERS[g === "nail" && drill.hints ? "slip" : g]);
+  const tok = drill;
+  setTimeout(() => { if (drill === tok && !$("scrDrill").classList.contains("hidden")) nextDrill(); }, 650);
+}));
+function finishDrill() {
+  stopAudio();
+  const solid = LINES.filter((l) => lineStatus(l.id) === "solid").length;
+  $("doneMsg").textContent = drill.nails >= drill.total ? "Perfect practice! 🌟" : "Great practice!";
+  $("doneTip").textContent = solid === 4 ? "All four lines are solid. Keep them warm with a quick Run the show each day."
+    : solid + " of 4 lines solid. A line turns solid when you nail it with no hints on 2 different days.";
+  renderHome();
+  show("scrDone");
+}
+$("doneRun").onclick = () => startRun();
+$("btnToday").onclick = () => {
+  const ids = LINES.map((l) => l.id).sort((a, b) => weakness(b) - weakness(a));
+  startDrill(ids, true);
+};
+
+/* ===== Listen ===== */
+let listen = null;
+function startListen(ids) { listen = { ids, i: 0 }; playListen(); }
+function playListen() {
+  const l = byId(listen.ids[listen.i]);
+  $("lsCount").textContent = listen.ids.length > 1 ? (listen.i + 1) + " of " + listen.ids.length : "";
+  $("lsTitle").textContent = l.emoji + " " + l.title;
+  $("lsCueWho").textContent = l.cueWho;
+  $("lsCue").className = "verse cue" + (l.cueEs ? " es" : "");
+  $("lsCue").innerHTML = linesHtml(l.cue);
+  $("lsLine").innerHTML = linesHtml(l.line);
+  $("lsNextWho").textContent = l.nextWho;
+  $("lsNext").innerHTML = linesHtml(l.next);
+  $("lsNextBtn").textContent = listen.i + 1 < listen.ids.length ? "Next ›" : "Done";
+  const panels = ["lsCuePanel", "lsLinePanel", "lsNextPanel"];
+  const focus = (k) => {
+    panels.forEach((p, j) => { $(p).style.opacity = j === k ? "1" : ".45"; });
+    if (k > 0) try { $(panels[k]).scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+  };
+  show("scrListen");
+  focus(0);
+  // Each playSeq bumps seqToken, so the gaps between clips check it too:
+  // tapping Next/Again/Home mid-gap must not start the old line's clip.
+  const later = (fn, ms) => { const t = seqToken; setTimeout(() => { if (t === seqToken) fn(); }, ms); };
+  const after = l.nextClip ? () => { focus(2); playSeq([l.nextClip], () => focus(-1)); } : () => focus(-1);
+  playSeq(l.cueClips, () => { focus(1); later(() => playSeq([l.clip], () => later(after, 500)), 400); });
+}
+$("lsAgain").onclick = playListen;
+$("lsNextBtn").onclick = () => { if (++listen.i < listen.ids.length) playListen(); else goHome(); };
+$("btnListen").onclick = () => startListen(LINES.map((l) => l.id));
+
+/* ===== Run the show ===== */
+let run = null;
+function startRun() { run = { i: 0, grades: {} }; $("rnStage").classList.remove("hidden"); $("rnResults").classList.add("hidden"); show("scrRun"); stageRun(); }
+function stageRun() {
+  const l = LINES[run.i];
+  $("rnCount").textContent = "Line " + (run.i + 1) + " of " + LINES.length;
+  $("rnBar").style.width = (run.i / LINES.length * 100) + "%";
+  $("rnTitle").textContent = l.emoji + " " + l.title;
+  $("rnCueWho").textContent = l.cueWho;
+  $("rnCue").className = "verse cue" + (l.cueEs ? " es" : "");
+  $("rnCue").innerHTML = linesHtml(l.cue);
+  $("rnNext").textContent = run.i + 1 < LINES.length ? "I said it ›" : "I said it — finish ›";
+  window.scrollTo(0, 0);
+  playSeq(l.cueClips.concat("your-turn"));
+}
+$("rnCueAgain").onclick = () => playSeq(LINES[run.i].cueClips.concat("your-turn"));
+$("rnNext").onclick = () => {
+  stopAudio();
+  if (++run.i < LINES.length) return stageRun();
+  $("rnBar").style.width = "100%";
+  $("rnCount").textContent = "";
+  $("rnStage").classList.add("hidden");
+  $("rnResults").classList.remove("hidden");
+  $("rnSave").disabled = true;
+  $("rnList").innerHTML = LINES.map((l) => '<div class="res"><div class="who">' + l.emoji + " " + esc(l.title) +
+    '</div><div class="verse" style="font-size:17px">' + linesHtml(l.line) + '</div><div class="row" style="margin-top:10px">' +
+    '<button class="btn g-nail" data-rg="nail" data-id="' + l.id + '">🎯 Nailed</button>' +
+    '<button class="btn g-slip" data-rg="slip" data-id="' + l.id + '">🤏 Slip</button>' +
+    '<button class="btn g-help" data-rg="help" data-id="' + l.id + '">🙋 Help</button></div></div>').join("");
+  document.querySelectorAll("[data-rg]").forEach((b) => b.addEventListener("click", () => {
+    run.grades[b.dataset.id] = b.dataset.rg;
+    document.querySelectorAll('[data-rg][data-id="' + b.dataset.id + '"]').forEach((x) => x.classList.toggle("picked", x === b));
+    $("rnSave").disabled = Object.keys(run.grades).length < LINES.length;
+  }));
+  window.scrollTo(0, 0);
+};
+$("rnSave").onclick = () => {
+  LINES.forEach((l) => record(l.id, run.grades[l.id], 0));
+  const n = LINES.filter((l) => run.grades[l.id] === "nail").length;
+  $("doneMsg").textContent = n === 4 ? "A perfect show! 👏" : n + " of 4 nailed!";
+  $("doneTip").textContent = n === 4 ? "That's what it'll feel like in the chapel." : "The ones you slipped on will come first in Today's practice.";
+  renderHome();
+  show("scrDone");
+};
+$("btnRun").onclick = startRun;
+
+/* ===== Meaning ===== */
+let meaningBack = "scrHome";
+function openMeaning(l, back) {
+  meaningBack = back;
+  $("mnList").innerHTML = l.meaning.map(([o, p, a]) => '<div class="mean"><div class="orig">“' + esc(o) + '”</div><div class="plain">= ' +
+    esc(p) + '</div><div class="act">🤸 ' + esc(a) + "</div></div>").join("");
+  show("scrMeaning");
+}
+$("mnBack").onclick = () => { stopAudio(); show(meaningBack); };
+$("mnHear").onclick = () => playSeq([byId("skit").clip]);
+
+/* ===== Names ===== */
+$("btnReset").onclick = () => {
+  if (!confirm("Clear all practice progress on this phone?")) return;
+  state = { hist: {}, days: [] }; save(); renderHome();
+};
+
+renderHome();
+prefetchClips();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  /* Same update pattern as spelling.html: check on open and on return to the
+     foreground; reload into a new version only from the home screen. */
+  const hadController = !!navigator.serviceWorker.controller;
+  let pendingReload = false;
+  const onHome = () => !document.getElementById("scrHome").classList.contains("hidden");
+  const reloadIfHome = () => { if (pendingReload && onHome()) { pendingReload = false; location.reload(); } };
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController) return;
+    pendingReload = true;
+    reloadIfHome();
+  });
+  const checkForUpdate = () => navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => {});
+  navigator.serviceWorker.register("sw.js").then(checkForUpdate).catch(() => {});
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") { checkForUpdate(); reloadIfHome(); }
+  });
+  document.addEventListener("click", () => setTimeout(reloadIfHome, 0));
+}
+try {
+  caches.keys().then((ks) => {
+    const v = ks.filter((k) => k.indexOf("clartifacts-") === 0).sort().pop();
+    if (v) document.getElementById("appVersion").textContent = "app " + v.replace("clartifacts-", "");
+  }).catch(() => {});
+} catch (e) {}
+</script>
+</body>
+</html>

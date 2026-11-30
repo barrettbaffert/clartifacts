@@ -1,10 +1,22 @@
 /* clartifacts service worker — offline-first
    Bump VERSION whenever any page is updated so devices pick up changes. */
-const VERSION = "clartifacts-v33";
+const VERSION = "clartifacts-v34";
 const CORE = [
   "./",
   "index.html",
   "spelling.html",
+  "chapel-lines.html",
+  "audio/chapel/skit-cue.m4a",
+  "audio/chapel/skit-line.m4a",
+  "audio/chapel/skit-next.m4a",
+  "audio/chapel/a1-cue.m4a",
+  "audio/chapel/a1-line.m4a",
+  "audio/chapel/a2-cue.m4a",
+  "audio/chapel/a2-es.m4a",
+  "audio/chapel/a2-line.m4a",
+  "audio/chapel/a3-cue.m4a",
+  "audio/chapel/a3-line.m4a",
+  "audio/chapel/your-turn.m4a",
   "space-finder-2v2.html",
   "space-finder-9v9.html",
   "wheel-trainer.html",
