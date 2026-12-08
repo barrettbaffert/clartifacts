@@ -155,6 +155,32 @@
    ============================================================ */
 const LISTS = [
   {
+    id: "2026-12-11",
+    label: "Fri 12/11",
+    audio: true,
+    words: [
+      ["dachshund",      "Our neighbor's dachshund waddles down the sidewalk on its short legs."],
+      ["perpendicular",  "The flagpole stands perpendicular to the ground."],
+      ["settee",         "Grandma keeps a small settee by the front window."],
+      ["Presbyterian",   "The Presbyterian church downtown hosts a pancake breakfast every spring."],
+      ["Bildungsroman",  "A Bildungsroman follows a character as they grow up and learn about the world."],
+      ["bellowed",       "The coach bellowed instructions from the sideline."],
+      ["disappointment", "Rain canceled the game, to everyone's disappointment."],
+      ["ridiculous",     "My brother wore a ridiculous hat to the birthday party."],
+      ["apprentice",     "The blacksmith's apprentice learned to shape hot iron."],
+      ["staccato",       "The drummer played a quick staccato beat."],
+      ["regolith",       "Astronauts left footprints in the dusty regolith on the Moon."],
+      ["carrion",        "Crows and beetles help clean up carrion in the forest."],
+      ["auditory",       "Some students are auditory learners who remember what they hear."],
+      ["trichobothria",  "A spider feels tiny movements in the air with its trichobothria."],
+      ["irrelevant",     "The teacher said my question was irrelevant to the lesson."],
+      ["diplomatically", "She diplomatically settled the argument between her two friends."],
+      ["Delaware",       "Delaware is one of the smallest states in the country."],
+      ["leprosy",        "Today, leprosy can be cured with medicine."],
+      ["ampulla",        "The museum displayed a golden ampulla that once held holy oil."]
+    ]
+  },
+  {
     id: "2026-12-04",
     label: "Fri 12/4",
     audio: true,
@@ -901,9 +927,10 @@ function check() {
   if (!typed) { say(current[0], 0.85, wordClip(current[0], "")); return; }
   const word = current[0];
   const s = stats[word];
-  if (!(word in firstTry)) firstTry[word] = typed === word;
+  const right = typed === word.toLowerCase(); // proper nouns (Delaware) match without the capital
+  if (!(word in firstTry)) firstTry[word] = right;
 
-  if (typed === word) {
+  if (right) {
     s.streak++;
     $("answer").className = "good";
     if (done(word)) {

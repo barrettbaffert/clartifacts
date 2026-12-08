@@ -31,6 +31,18 @@ COMMON = {  # must match the clip names used in spelling.html
     "test": ("Testing, one two three. If you hear this, we're good.", 1.0),
 }
 
+# Kokoro phonemes for words its dictionary guesses wrong (check with
+# KPipeline(lang_code="a", model=False)). Matched case-insensitively as whole words.
+PRON = {
+    "trichobothria": "tɹˌɪkəbˈɑθɹiə",   # trik-uh-BAHTH-ree-uh
+    "bildungsroman": "bˌɪldʊŋksɹOmˈɑn",  # bil-dungks-roh-MAHN
+}
+
+def with_pron(text):
+    for w, ph in PRON.items():
+        text = re.sub(r"\b(%s)\b" % re.escape(w), lambda m: "[%s](/%s/)" % (m.group(1), ph), text, flags=re.I)
+    return text
+
 def slug(word):
     return re.sub(r"[^a-z0-9]", "", word.lower())
 
@@ -52,7 +64,7 @@ class Voice:
         self.pipe = KPipeline(lang_code=name[0], repo_id="hexgrad/Kokoro-82M")
 
     def render(self, text, speed, path):
-        chunks = [np.asarray(a) for _, _, a in self.pipe(text, voice=self.name, speed=speed)]
+        chunks = [np.asarray(a) for _, _, a in self.pipe(with_pron(text), voice=self.name, speed=speed)]
         clip = np.concatenate(chunks).astype(np.float32)
         clip = clip / (np.abs(clip).max() or 1.0) * 0.89  # Kokoro levels vary clip to clip
         pad = np.zeros(int(SR * 0.05), dtype=np.float32)
