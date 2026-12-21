@@ -135,7 +135,7 @@
       <div class="big" id="countdown"></div>
       <div class="note" id="todayLine"></div>
     </div>
-    <button class="btn yellow" id="btnStart">🔊 Start today's 10 minutes</button>
+    <button class="btn yellow" id="btnStart">🔊 Start today's 15 minutes</button>
     <div class="panel" style="margin-top:14px">
       <div class="label" id="mainLabel">School list checked</div>
       <div class="bar" id="bar"></div>
@@ -198,7 +198,7 @@
 <script>
 /* Bee Prep — triage + spaced review for the Words of the Champions list.
 
-   The plan, sized to ~10 minutes a day:
+   The plan, sized to ~15 minutes a day:
    1. The school's own 450-word list (t: 0) comes first: level 2, then level 3,
       then the easy level 1. Then the booklet's One Bee words
       (t: 1) as practice for the off-list later rounds, tricky ones (difficulty
@@ -219,7 +219,7 @@
    passphrase. Clips are audio/bee/<id>.m4a (the word) and <id>.d.m4a (word +
    definition, only for words with a sound-alike). */
 const BEE = new Date(2027, 0, 13);
-const SESSION_SEC = 600, MORE_SEC = 300;
+const SESSION_SEC = 900, MORE_SEC = 300;
 const INTERVALS = [2, 5];         // days until the next review after the 1st and 2nd right answer
 const REVIEW_SHARE = 0.5;         // until every school-list word has been seen, reviews get at most this much of a session
 const FINAL_DAYS = 3;             // misses-only days right before the bee
@@ -535,7 +535,7 @@ function renderHome() {
     "No practice yet today.";
   $("homeSub").textContent = left <= FINAL_DAYS && left >= 0
     ? "Final stretch: just the words you've missed, until they're automatic."
-    : "Ten minutes a day. The school list first, and every miss comes back until you beat it.";
+    : "Fifteen minutes a day. The school list first, and every miss comes back until you beat it.";
   const recs = WORDS.map((w) => rec(w.id)).filter(Boolean);
   const nK = recs.filter((r) => r.s === "k").length, nL = recs.filter((r) => r.s === "l").length,
         nM = recs.filter((r) => r.s === "m").length;
@@ -576,7 +576,7 @@ function renderHome() {
     ml.appendChild(b);
   });
   const due = reviewQueue(today).length;
-  $("btnStart").textContent = "🔊 Start today's 10 minutes" + (due ? " · " + due + " to review" : "");
+  $("btnStart").textContent = "🔊 Start today's 15 minutes" + (due ? " · " + due + " to review" : "");
   show("scrHome");
 }
 
