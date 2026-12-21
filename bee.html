@@ -269,6 +269,22 @@ const narrator = new Audio();
 narrator.setAttribute("playsinline", "");
 narrator.preload = "auto";
 narrator.src = SILENT_WAV;
+/* ?debug=1 shows an on-screen log of every audio step, for an iPad with no console. */
+const DEBUG = /[?&]debug=1\b/.test(location.search);
+let dbgBox = null;
+function dbg(msg) {
+  if (!DEBUG) return;
+  if (!dbgBox) {
+    dbgBox = document.createElement("pre");
+    dbgBox.style.cssText = "position:fixed;left:0;right:0;top:0;max-height:22vh;overflow:auto;margin:0;padding:4px 8px;" +
+      "background:rgba(0,0,0,.88);color:#9f9;font:11px/1.3 ui-monospace,monospace;z-index:9999;white-space:pre-wrap;pointer-events:none";
+    document.body.appendChild(dbgBox);
+  }
+  dbgBox.textContent += (performance.now() / 1000).toFixed(1) + " " + msg + "\n";
+  dbgBox.scrollTop = dbgBox.scrollHeight;
+}
+if (DEBUG) ["playing", "ended", "error"].forEach((ev) => narrator.addEventListener(ev, () =>
+  dbg(ev + " " + (narrator.currentSrc || "").split("/").pop().slice(0, 14) + " focus=" + (document.activeElement && document.activeElement.id))));
 let audioPrimed = false, priming = false;
 function primeAudio() {
   requestPlaybackSession();
@@ -312,7 +328,7 @@ function deviceSay(text) {
 function sayWord(w) {
   requestPlaybackSession();
   const src = "audio/bee/" + w.id + (w.h ? ".d" : "") + ".m4a";
-  playClip(src, null, () => deviceSay(w.h ? w.w + ". " + w.d : w.w));
+  playClip(src, null, () => (dbg("FALLBACK device voice " + w.id), 0) || deviceSay(w.h ? w.w + ". " + w.d : w.w));
 }
 function preload(ids) {
   let i = 0;

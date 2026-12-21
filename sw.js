@@ -1,6 +1,6 @@
 /* clartifacts service worker — offline-first
    Bump VERSION whenever any page is updated so devices pick up changes. */
-const VERSION = "clartifacts-v37";
+const VERSION = "clartifacts-v38";
 /* Bee Prep word clips (audio/bee/): thousands of small files, fetched as he
    reaches them. They live in their own cache so a VERSION bump doesn't throw
    them away, and are never part of CORE. Bump BEE_AUDIO only if clips are
