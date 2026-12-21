@@ -137,7 +137,7 @@
     </div>
     <button class="btn yellow" id="btnStart">🔊 Start today's 10 minutes</button>
     <div class="panel" style="margin-top:14px">
-      <div class="label">Tricky words checked</div>
+      <div class="label" id="mainLabel">School list checked</div>
       <div class="bar" id="bar"></div>
       <div class="note" id="paceLine"></div>
       <div class="statRow" style="margin-top:12px">
@@ -199,14 +199,20 @@
 /* Bee Prep — triage + spaced review for the Words of the Champions list.
 
    The plan, sized to ~10 minutes a day:
-   1. Check the tricky words first (difficulty 2–3), easiest tier first. One
-      right answer on the first try parks a word as "knew it" for good.
+   1. The school's own 450-word list (t: 0) comes first: level 2, then level 3,
+      then the easy level 1. Then the booklet's One Bee words
+      (t: 1) as practice for the off-list later rounds, tricky ones (difficulty
+      2–3) before easy. One right answer on the first try parks a word as
+      "knew it" for good.
    2. A miss turns the word into a "learning" word: he sees the spelling, types
       it once, gets it again a few words later, then on later days at growing
-      gaps (INTERVALS). Four right reviews in a row = "beaten".
+      gaps (INTERVALS). Three right reviews in a row = "beaten". A missed
+      review drops back one step, not to the start. Until the whole school
+      list has been seen, reviews take at most half a session (REVIEW_SHARE)
+      so they cannot crowd out unseen words; overdue ones wait a day.
    3. The last FINAL_DAYS before the bee are misses only.
-   Words rated easy (difficulty 1) are assumed known and only come up if he
-   runs out of everything else.
+   Booklet words rated easy (difficulty 1) are assumed known and only come up
+   if he runs out of everything else.
 
    The word list is not in this repo in readable form: bee-data.enc is AES-GCM
    encrypted (tools/build-bee-data.mjs) and unlocked once per device with a
@@ -214,7 +220,8 @@
    definition, only for words with a sound-alike). */
 const BEE = new Date(2027, 0, 13);
 const SESSION_SEC = 600, MORE_SEC = 300;
-const INTERVALS = [2, 4, 7];      // days until the next review after the 1st, 2nd, 3rd right answer
+const INTERVALS = [2, 5];         // days until the next review after the 1st and 2nd right answer
+const REVIEW_SHARE = 0.5;         // until every school-list word has been seen, reviews get at most this much of a session
 const FINAL_DAYS = 3;             // misses-only days right before the bee
 const REQUEUE_GAP = 3;            // a missed word comes back after this many other words
 const KEY = "bee-prep", PASS_KEY = "bee-prep-pass";
@@ -344,10 +351,15 @@ function preload(ids) {
 /* Deterministic shuffle so the order is stable across sessions. */
 function rnd(id) { let x = (id * 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return x / 4294967296; }
 function rec(id) { return S.w[id]; }
+function isSchool(w) { return w.t === 0; }           // the school's own 450-word list: the main event
 function isTricky(w) { return w.k >= 2; }
 function newQueue() {
   const unseen = WORDS.filter((w) => !rec(w.id) && !S.flags[w.id]);
-  const key = (w) => w.t * 10 + (isTricky(w) ? 0 : 5) + rnd(w.id);   // tier, then tricky before easy, then shuffled
+  // School list first: level 2, then 3, then 1. If time runs short, what is
+  // left unseen is the easy level, where a miss is least likely. Then the
+  // booklet's One Bee words as later-round practice: tricky before easy.
+  const LV = { 2: 0, 3: 1, 1: 2 };   // middle level first (cheap, and asked before level 3), then hardest, then the easy sweep
+  const key = (w) => (isSchool(w) ? LV[w.lv] : w.t * 10 + (isTricky(w) ? 0 : 5)) + rnd(w.id);
   return unseen.sort((a, b) => key(a) - key(b)).map((w) => w.id);
 }
 function inFinal(today) { return BEE_DAY - today <= FINAL_DAYS; }
@@ -355,9 +367,11 @@ function reviewQueue(today) {
   const ids = Object.keys(S.w).map(Number).filter((id) => BY_ID[id] && !S.flags[id]);
   const miss = (id) => rec(id).miss || 0;
   if (inFinal(today)) {
-    // Everything he has ever missed, shakiest first; skip ones already done today.
+    // Everything he has ever missed: school-list words first, still-learning
+    // before beaten, shakiest first; skip ones already done today.
+    const rank = (id) => (isSchool(BY_ID[id]) ? 0 : 2) + (rec(id).s === "l" ? 0 : 1);
     return ids.filter((id) => (rec(id).s === "l" || rec(id).s === "m") && rec(id).last !== today)
-      .sort((a, b) => (rec(a).s === rec(b).s ? miss(b) - miss(a) : rec(a).s === "l" ? -1 : 1));
+      .sort((x, y) => rank(x) - rank(y) || miss(y) - miss(x));
   }
   return ids.filter((id) => rec(id).s === "l" && rec(id).due <= today)
     .sort((a, b) => rec(a).due - rec(b).due || miss(b) - miss(a));
@@ -382,7 +396,7 @@ function grade(item, right, today) {
     if (r.step > INTERVALS.length) { r.s = "m"; delete r.due; }
     else r.due = clampDue(today + INTERVALS[r.step - 1], today);
   } else {
-    r.s = "l"; r.step = 0; r.due = today + 1; r.miss = (r.miss || 0) + 1;
+    r.s = "l"; r.step = Math.max(0, (r.step || 0) - 1); r.due = today + 1; r.miss = (r.miss || 0) + 1;
   }
 }
 
@@ -412,7 +426,9 @@ function drawClock() {
 function pick() {
   const ready = ses.again.findIndex((a) => a.at <= ses.count);
   if (ready >= 0) return { id: ses.again.splice(ready, 1)[0].id, kind: "again" };
-  if (ses.reviews.length) return { id: ses.reviews.shift(), kind: "review" };
+  const capped = !inFinal(ses.today) && ses.news.length && isSchool(BY_ID[ses.news[0]]) &&
+                 ses.sec >= ses.limit * REVIEW_SHARE;
+  if (ses.reviews.length && !capped) return { id: ses.reviews.shift(), kind: "review" };
   if (ses.news.length) return { id: ses.news.shift(), kind: "new" };
   if (ses.again.length) return { id: ses.again.shift().id, kind: "again" };
   return null;
@@ -424,7 +440,7 @@ function nextWord() {
   cur.w = BY_ID[cur.id]; cur.stage = "ask";
   ses.count++;
   const k = $("kind");
-  k.textContent = cur.kind === "new" ? "new word" : cur.kind === "again" ? "one more time" : "review";
+  k.textContent = cur.kind === "new" ? (isSchool(cur.w) ? "new word" : "bonus word") : cur.kind === "again" ? "one more time" : "review";
   k.className = "tag" + (cur.kind === "new" ? "" : " review");
   const a = $("answer");
   a.value = ""; a.className = ""; a.readOnly = false; a.placeholder = "spell it here";
@@ -519,29 +535,32 @@ function renderHome() {
     "No practice yet today.";
   $("homeSub").textContent = left <= FINAL_DAYS && left >= 0
     ? "Final stretch: just the words you've missed, until they're automatic."
-    : "Ten minutes a day. New tricky words first, and every miss comes back until you beat it.";
+    : "Ten minutes a day. The school list first, and every miss comes back until you beat it.";
   const recs = WORDS.map((w) => rec(w.id)).filter(Boolean);
   const nK = recs.filter((r) => r.s === "k").length, nL = recs.filter((r) => r.s === "l").length,
         nM = recs.filter((r) => r.s === "m").length;
   $("nKnown").textContent = nK; $("nLearning").textContent = nL; $("nMastered").textContent = nM;
-  const tricky = WORDS.filter(isTricky), seenT = tricky.filter((w) => rec(w.id)).length;
-  const pct = (n) => (100 * n / Math.max(1, tricky.length)) + "%";
-  const tk = tricky.filter((w) => rec(w.id) && rec(w.id).s === "k").length,
-        tm = tricky.filter((w) => rec(w.id) && rec(w.id).s === "m").length;
+  // Headline: the school list. Secondary: the booklet's tricky One Bee words.
+  const main = WORDS.filter(isSchool), bonus = WORDS.filter((w) => !isSchool(w) && isTricky(w));
+  const seen = (set) => set.filter((w) => rec(w.id)).length;
+  const seenT = seen(main), total = main.length;
+  const pct = (n) => (100 * n / Math.max(1, total)) + "%";
+  const tk = main.filter((w) => rec(w.id) && rec(w.id).s === "k").length,
+        tm = main.filter((w) => rec(w.id) && rec(w.id).s === "m").length;
   $("bar").innerHTML = '<i class="k" style="width:' + pct(tk) + '"></i><i class="m" style="width:' + pct(tm) +
     '"></i><i class="l" style="width:' + pct(seenT - tk - tm) + '"></i>';
   // Pace: new words per practiced day so far → how many more before the misses-only days.
   const days = Object.keys(S.days).length;
   const perDay = days ? recs.length / days : 0;
   const daysForNew = Math.max(0, (BEE_DAY - FINAL_DAYS) - today - (d ? 1 : 0));
-  let pace = "<b>" + seenT + "</b> of " + tricky.length + " tricky words checked.";
-  if (days && seenT < tricky.length) {
-    const proj = Math.min(tricky.length, seenT + Math.round(perDay * daysForNew));
+  let pace = "<b>" + seenT + "</b> of " + total + " school-list words checked.";
+  if (seenT >= total) pace += " All checked — every one of them.";
+  else if (days) {
+    const proj = Math.min(total, seenT + Math.round(perDay * daysForNew));
     pace += " At this pace: about <b>" + proj + "</b> by bee day" +
-      (proj >= tricky.length ? " — on track for all of them." : ".");
-  } else if (seenT >= tricky.length) pace += " All checked — now it's the easy ones and reviews.";
-  const easy = WORDS.length - tricky.length;
-  pace += " (" + easy + " easier words are saved for last.)";
+      (proj >= total ? " — on track for all of them." : ".");
+  }
+  pace += "<br>Bonus for later rounds: <b>" + seen(bonus) + "</b> of " + bonus.length + " tricky booklet words checked.";
   $("paceLine").innerHTML = pace;
   // Missed words: tap to hear.
   const missed = WORDS.filter((w) => rec(w.id) && (rec(w.id).s === "l" || rec(w.id).s === "m"));
