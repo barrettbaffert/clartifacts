@@ -1,10 +1,17 @@
 /* clartifacts service worker — offline-first
    Bump VERSION whenever any page is updated so devices pick up changes. */
-const VERSION = "clartifacts-v36";
+const VERSION = "clartifacts-v37";
+/* Bee Prep word clips (audio/bee/): thousands of small files, fetched as he
+   reaches them. They live in their own cache so a VERSION bump doesn't throw
+   them away, and are never part of CORE. Bump BEE_AUDIO only if clips are
+   re-rendered. */
+const BEE_AUDIO = "bee-audio-v1";
 const CORE = [
   "./",
   "index.html",
   "spelling.html",
+  "bee.html",
+  "bee-data.enc",
   "chapel-lines.html",
   "audio/chapel/skit-cue.m4a",
   "audio/chapel/skit-line.m4a",
@@ -38,7 +45,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== BEE_AUDIO).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -55,7 +62,8 @@ self.addEventListener("fetch", (e) => {
         if (!res.ok && res.type !== "opaque") return res;
         // Best-effort runtime caching (includes fonts); failures are fine.
         const copy = res.clone();
-        caches.open(VERSION).then((c) => c.put(e.request, copy)).catch(() => {});
+        const bucket = e.request.url.indexOf("/audio/bee/") >= 0 ? BEE_AUDIO : VERSION;
+        caches.open(bucket).then((c) => c.put(e.request, copy)).catch(() => {});
         return res;
       });
     })
