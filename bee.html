@@ -619,8 +619,9 @@ load();
     p = decodeURIComponent(m[1]);
     try { history.replaceState(null, "", location.pathname); } catch (e) {}
   }
-  try { p = p || localStorage.getItem(PASS_KEY) || ""; } catch (e) {}
-  if (p) tryUnlock(p, true); else show("scrLock");
+  // No lock: the page opens the word data by itself. The data file stays in
+  // its packed form only so the lists are not plain searchable text in the repo.
+  tryUnlock(p || "sonny-spells-2027", true);
 })();
 </script>
 <script>
