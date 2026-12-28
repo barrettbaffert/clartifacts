@@ -134,6 +134,7 @@
       <div class="label">Bee day</div>
       <div class="big" id="countdown"></div>
       <div class="note" id="todayLine"></div>
+      <div class="note" id="offlineLine"></div>
     </div>
     <button class="btn yellow" id="btnStart">🔊 Start today's 15 minutes</button>
     <div class="panel" style="margin-top:14px">
@@ -337,6 +338,40 @@ function sayWord(w) {
   const src = "audio/bee/" + w.id + (w.h ? ".d" : "") + ".m4a";
   playClip(src, null, () => (dbg("FALLBACK device voice " + w.id), 0) || deviceSay(w.h ? w.w + ". " + w.d : w.w));
 }
+/* Save the next session's clips on the device whenever the home screen opens
+   with a connection, so the session works with no signal (in the car). Writes
+   straight into the clip cache the service worker reads from. */
+const OFFLINE_NEW = 200;          // unseen words to save ahead, on top of every review that is due
+let offlineRun = 0;
+async function prepareOffline() {
+  const line = $("offlineLine");
+  if (!line || !("caches" in window)) return;
+  const run = ++offlineRun, today = dayNum();
+  const ids = reviewQueue(today).concat(inFinal(today) ? [] : newQueue().slice(0, OFFLINE_NEW));
+  const urls = ids.map((id) => "audio/bee/" + id + (BY_ID[id].h ? ".d" : "") + ".m4a");
+  if (!urls.length) { line.textContent = ""; return; }
+  let cache, have = 0, failed = 0;
+  try { cache = await caches.open("bee-audio-v1"); } catch (e) { return; }
+  const missing = [];
+  for (const u of urls) { if (await cache.match(u)) have++; else missing.push(u); }
+  const draw = (done) => {
+    if (run !== offlineRun) return;
+    line.innerHTML = have >= urls.length ? "✓ Next session is saved on this device. It will work offline."
+      : done ? "⚠️ Only " + have + " of " + urls.length + " words saved for offline. Open this screen with a connection to finish."
+      : "Saving the next session for offline… " + have + " of " + urls.length;
+  };
+  draw(!missing.length);
+  let i = 0;
+  const worker = async () => {
+    while (i < missing.length && run === offlineRun) {
+      const u = missing[i++];
+      try { const res = await fetch(u); if (!res.ok) throw 0; await cache.put(u, res); have++; } catch (e) { failed++; }
+      draw(false);
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  draw(true);
+}
 function preload(ids) {
   let i = 0;
   const pump = () => {
@@ -531,6 +566,7 @@ function renderHome() {
   const today = dayNum(), left = BEE_DAY - today;
   $("countdown").textContent = left > 1 ? left + " days" : left === 1 ? "Tomorrow" : left === 0 ? "Today! 🐝" : "Done";
   const d = S.days[today];
+  prepareOffline();
   $("todayLine").innerHTML = d ? "Today: <b>" + Math.round(d.sec / 60) + " min</b>, " + d.n + " words. Nice." :
     "No practice yet today.";
   $("homeSub").textContent = left <= FINAL_DAYS && left >= 0
